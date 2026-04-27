@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+import numpy as np
 import pytest
 
 from src.retriever import Retriever
@@ -20,7 +21,7 @@ def _make_mock_collection(docs, metas, dists):
 @patch("src.retriever.SentenceTransformer")
 def test_retrieve_returns_correct_structure(MockST):
     mock_model = MagicMock()
-    mock_model.encode.return_value = [[0.1] * 384]
+    mock_model.encode.return_value = np.array([[0.1] * 384])
     MockST.return_value = mock_model
 
     col = _make_mock_collection(
@@ -42,7 +43,7 @@ def test_retrieve_returns_correct_structure(MockST):
 @patch("src.retriever.SentenceTransformer")
 def test_retrieve_calls_collection_with_correct_args(MockST):
     mock_model = MagicMock()
-    mock_model.encode.return_value = [[0.2] * 384]
+    mock_model.encode.return_value = np.array([[0.2] * 384])
     MockST.return_value = mock_model
 
     col = _make_mock_collection(["text"], [{"source": "f.txt", "chunk": 0}], [0.5])
@@ -59,7 +60,7 @@ def test_retrieve_calls_collection_with_correct_args(MockST):
 @patch("src.retriever.SentenceTransformer")
 def test_retrieve_multiple_results(MockST):
     mock_model = MagicMock()
-    mock_model.encode.return_value = [[0.1] * 384]
+    mock_model.encode.return_value = np.array([[0.1] * 384])
     MockST.return_value = mock_model
 
     col = _make_mock_collection(
@@ -82,7 +83,7 @@ def test_retrieve_multiple_results(MockST):
 @patch("src.retriever.SentenceTransformer")
 def test_retrieve_embeds_query(MockST):
     mock_model = MagicMock()
-    mock_model.encode.return_value = [[0.5] * 384]
+    mock_model.encode.return_value = np.array([[0.5] * 384])
     MockST.return_value = mock_model
 
     col = _make_mock_collection(["text"], [{"source": "f.txt", "chunk": 0}], [0.2])
