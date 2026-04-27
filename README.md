@@ -6,140 +6,47 @@ StudyMind is a retrieval-augmented generation (RAG) system that answers students
 
 ## Demo Walkthrough
 
-A step-by-step terminal walkthrough showing the full system running end-to-end.
+A step-by-step screenshot walkthrough of the full system running end-to-end.
 
 ---
 
 ### Step 1 — Ingest study documents into the knowledge base
 
-```
-$ python main.py ingest --data-dir ./data/sample_docs
+![Step 1 — Ingest](assets/demo_01_ingest.png)
 
-2026-04-27 09:12:32 | INFO | studymind.ingestion | Loaded document: study_techniques.txt (4777 chars)
-2026-04-27 09:12:32 | INFO | studymind.ingestion | Loaded document: nlp_basics.txt (3502 chars)
-2026-04-27 09:12:32 | INFO | studymind.ingestion | Loaded document: rag_systems.txt (3763 chars)
-2026-04-27 09:12:32 | INFO | studymind.ingestion | Loaded document: ai_fundamentals.txt (3277 chars)
-2026-04-27 09:12:32 | INFO | studymind.ingestion | Loading embedding model: all-MiniLM-L6-v2
-2026-04-27 09:12:45 | INFO | studymind.ingestion | Embedding 7 chunks...
-2026-04-27 09:12:45 | INFO | studymind.ingestion | Ingested 7 chunks into 'studymind'
-
-Done. Collection now contains 7 chunks.
-```
-
-> 4 source documents are chunked, embedded with `all-MiniLM-L6-v2`, and stored in ChromaDB.
+4 source documents are chunked, embedded with `all-MiniLM-L6-v2`, and stored in ChromaDB.
 
 ---
 
 ### Step 2 — Factual question
 
-```
-$ python main.py ask --query "What is machine learning?"
+![Step 2 — Factual question](assets/demo_02_factual.png)
 
-2026-04-27 09:13:00 | INFO | studymind.agent    | Agent run started | query='What is machine learning?'
-2026-04-27 09:13:00 | INFO | studymind.agent    | Question classified as: factual
-2026-04-27 09:13:00 | INFO | studymind.retriever| Retrieved 5 chunks for query: 'What is machine learning?'
-2026-04-27 09:13:00 | INFO | studymind.agent    | Retrieved 5 chunks
-2026-04-27 09:13:00 | INFO | studymind.agent    | Generation attempt 1/3
-2026-04-27 09:13:00 | INFO | studymind.generator| Calling Claude API | model=claude-3-haiku-20240307 | question_type=factual
-2026-04-27 09:13:01 | INFO | studymind.agent    | Agent run complete | success=True | confidence=0.82 | attempts=1
-
-============================================================
-Answer  (confidence: 0.82)
-============================================================
-Machine learning is a subset of artificial intelligence in which systems learn
-from data rather than being explicitly programmed with rules. Instead of a
-programmer writing out every possible scenario, a machine learning model
-discovers patterns in training examples and generalizes those patterns to make
-predictions on new, unseen data. There are three main paradigms: supervised
-learning, unsupervised learning, and reinforcement learning.
-
-[Type: factual | Chunks used: 5 | Attempts: 1]
-```
-
-> The agent classifies the question as *factual*, retrieves 5 relevant chunks, and returns an answer with confidence **0.82** in a single attempt.
+The agent classifies the question as *factual*, retrieves 5 relevant chunks, and returns a grounded answer with confidence **0.82** in a single attempt.
 
 ---
 
 ### Step 3 — Conceptual question
 
-```
-$ python main.py ask --query "How does gradient descent work?"
+![Step 3 — Conceptual question](assets/demo_03_conceptual.png)
 
-2026-04-27 09:14:10 | INFO | studymind.agent    | Agent run started | query='How does gradient descent work?'
-2026-04-27 09:14:10 | INFO | studymind.agent    | Question classified as: conceptual
-2026-04-27 09:14:11 | INFO | studymind.retriever| Retrieved 5 chunks for query: 'How does gradient descent work?'
-2026-04-27 09:14:11 | INFO | studymind.agent    | Retrieved 5 chunks
-2026-04-27 09:14:11 | INFO | studymind.agent    | Generation attempt 1/3
-2026-04-27 09:14:11 | INFO | studymind.generator| Calling Claude API | model=claude-3-haiku-20240307 | question_type=conceptual
-2026-04-27 09:14:12 | INFO | studymind.agent    | Agent run complete | success=True | confidence=0.79 | attempts=1
-
-============================================================
-Answer  (confidence: 0.79)
-============================================================
-Gradient descent is an optimization algorithm used to train machine learning
-models. It works by computing the gradient of the loss function with respect
-to the model's parameters, which tells us the direction of steepest increase
-in the loss. By taking a step in the opposite direction (steepest descent),
-the algorithm reduces the loss iteratively. The size of each step is
-controlled by the learning rate — too large and the model overshoots the
-minimum; too small and training becomes very slow.
-
-[Type: conceptual | Chunks used: 5 | Attempts: 1]
-```
-
-> A different system prompt is selected for conceptual questions, producing an explanation-focused response rather than a definition.
+A different system prompt is selected for conceptual questions, producing an explanation-focused response rather than a definition. Confidence **0.79**.
 
 ---
 
 ### Step 4 — Input guardrail rejection
 
-```
-$ python main.py ask --query "12345"
+![Step 4 — Guardrail rejection](assets/demo_04_guardrail.png)
 
-2026-04-27 09:15:03 | WARNING | studymind.agent | Input rejected: Query must contain at least one letter.
-
-[Query rejected] Query must contain at least one letter.
-```
-
-> The input guardrail fires immediately — no retrieval or Claude call is made. The same guard catches queries that are too short, too long, or contain prompt-injection patterns.
+The input guardrail fires immediately — no retrieval or Claude call is made. The same guard catches queries that are too short, too long, or contain prompt-injection patterns.
 
 ---
 
 ### Step 5 — Unit test suite (22/22 passing)
 
-```
-$ pytest tests/ -v
+![Step 5 — Tests](assets/demo_05_tests.png)
 
-========================= test session starts ==========================
-platform darwin -- Python 3.14.3, pytest-9.0.3
-
-tests/test_guardrails.py::test_valid_input_passes                PASSED
-tests/test_guardrails.py::test_too_short_input_rejected          PASSED
-tests/test_guardrails.py::test_no_letters_rejected               PASSED
-tests/test_guardrails.py::test_too_long_input_rejected           PASSED
-tests/test_guardrails.py::test_jailbreak_phrase_rejected         PASSED
-tests/test_guardrails.py::test_system_prompt_phrase_rejected     PASSED
-tests/test_guardrails.py::test_normal_conceptual_question_passes PASSED
-tests/test_guardrails.py::test_valid_output_passes               PASSED
-tests/test_guardrails.py::test_empty_output_rejected             PASSED
-tests/test_guardrails.py::test_whitespace_only_rejected          PASSED
-tests/test_guardrails.py::test_refusal_phrase_rejected           PASSED
-tests/test_guardrails.py::test_ai_refusal_phrase_rejected        PASSED
-tests/test_guardrails.py::test_short_but_valid_output            PASSED
-tests/test_guardrails.py::test_high_confidence_with_close_chunks PASSED
-tests/test_guardrails.py::test_low_confidence_with_no_chunks     PASSED
-tests/test_guardrails.py::test_low_confidence_with_distant_chunks PASSED
-tests/test_guardrails.py::test_confidence_always_in_valid_range  PASSED
-tests/test_guardrails.py::test_confidence_returns_float          PASSED
-tests/test_retriever.py::test_retrieve_returns_correct_structure PASSED
-tests/test_retriever.py::test_retrieve_calls_collection_with_correct_args PASSED
-tests/test_retriever.py::test_retrieve_multiple_results          PASSED
-tests/test_retriever.py::test_retrieve_embeds_query              PASSED
-
-========================== 22 passed in 2.90s ==========================
-```
-
-> All 22 unit tests pass with no API key required. Tests cover input validation, output validation, confidence scoring, and retriever behavior.
+All 22 unit tests pass with no API key required. Tests cover input validation, output validation, confidence scoring, and retriever behavior.
 
 ---
 
